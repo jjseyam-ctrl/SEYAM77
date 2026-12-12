@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHAMONI — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+html,body{min-height:100%;background:#11120d;color:#fffbf4}
+body{
+    background:radial-gradient(ellipse at 18% 10%,rgba(154,150,131,.34),transparent 42%),
+               radial-gradient(ellipse at 84% 82%,rgba(216,207,188,.16),transparent 35%),
+               radial-gradient(ellipse at 68% 8%,rgba(192,198,166,.12),transparent 28%),
+               linear-gradient(145deg,#171811,#292a22 52%,#171811);
+    background-size:150% 150%;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    animation:loginGlow 18s ease-in-out infinite alternate;
+}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(216,207,188,.08),transparent 55%);animation:loginHalo 8s ease-in-out infinite alternate}
+.card{
+    width:100%;max-width:430px;padding:38px 34px;border-radius:24px;
+    background:linear-gradient(145deg,#24241e 0%,#171811 54%,#11120d 100%);
+    border:1px solid rgba(216,207,188,.3);
+    box-shadow:0 32px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,251,244,.11),0 0 34px rgba(216,207,188,.045);
+    backdrop-filter:blur(22px);
+    animation:loginIn .6s cubic-bezier(.2,.8,.2,1) both;
+}
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.logo-box{
+    width:52px;height:52px;border-radius:14px;overflow:hidden;
+    background:#080706;border:1px solid rgba(255,251,244,.42);
+    box-shadow:0 0 25px rgba(216,207,188,.2);flex-shrink:0;
+}
+.logo-box img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;transform:scale(1.06)}
+.brand-name{font-family:Orbitron,sans-serif;font-size:20px;font-weight:900;letter-spacing:2px;color:#fffbf4}
+.brand-sub{color:#c4c0b3;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-top:3px}
+.tabs{display:flex;gap:8px;padding:5px;border-radius:12px;background:rgba(12,12,10,.9);border:1px solid rgba(216,207,188,.3);box-shadow:inset 0 1px 5px rgba(0,0,0,.5);margin-bottom:20px}
+.tab{flex:1;min-height:42px;padding:11px;border:1px solid rgba(216,207,188,.32);background:rgba(86,84,73,.24);color:#e7e1d5;font-size:11px;font-weight:800;letter-spacing:1.2px;border-radius:9px;cursor:pointer;text-transform:uppercase;transition:.2s}
+.tab:hover{background:rgba(216,207,188,.14);border-color:rgba(255,251,244,.55);color:#fffbf4;transform:translateY(-1px)}
+.tab.active{color:#171811;background:linear-gradient(135deg,#fffbf4,#d8cfbc);border-color:#fffbf4;box-shadow:0 4px 16px rgba(216,207,188,.24),inset 0 1px rgba(255,255,255,.8)}
+.field{position:relative;margin-bottom:12px}
+.field i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#c4c0b3;font-size:14px}
+.field input{width:100%;padding:14px 16px 14px 42px;border-radius:11px;border:1px solid rgba(216,207,188,.32);background:rgba(17,18,13,.74);color:#fffbf4;font-size:14px;outline:none;transition:.2s}
+.field input::placeholder{color:#8e8d82}
+.field input:focus{border-color:#fffbf4;box-shadow:0 0 0 3px rgba(216,207,188,.2),0 0 18px rgba(216,207,188,.1)}
+.btn{width:100%;min-height:50px;margin-top:12px;padding:15px;border:1px solid rgba(255,251,244,.86);border-radius:12px;cursor:pointer;font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#171811;background:linear-gradient(135deg,#fffbf4 0%,#d8cfbc 58%,#c3b99f 100%);box-shadow:0 10px 26px rgba(216,207,188,.2),inset 0 1px rgba(255,255,255,.9);transition:.2s}
+.btn:hover:not(:disabled){background:linear-gradient(135deg,#fff 0%,#e6dfd0 58%,#d8cfbc 100%);transform:translateY(-2px);box-shadow:0 13px 32px rgba(216,207,188,.3)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn i{margin-right:7px}
+.err{min-height:18px;text-align:center;margin-top:10px;color:#e4a293;font-size:12px;font-weight:700}
+.foot{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,251,244,.2);text-align:center;color:#d8cfbc;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+#confirm-field{display:none}
+@keyframes loginIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes loginGlow{from{background-position:0% 0%}to{background-position:100% 100%}}
+@keyframes loginHalo{from{opacity:.45;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+@media(max-width:600px){
+  body{min-height:100svh;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+  .card{width:min(100%,430px);padding:clamp(24px,7vw,32px) clamp(18px,6vw,26px);border-radius:22px}
+  .logo-row{gap:11px;margin-bottom:22px}.logo-box{width:48px;height:48px;border-radius:14px}
+  .brand-name{font-size:clamp(17px,5vw,20px);letter-spacing:1.2px}.brand-sub{font-size:9px;letter-spacing:1.4px}
+  .tabs .tab{min-height:46px;padding:10px 8px;font-size:11px}
+  .field input{min-height:48px;font-size:16px}
+  .btn{min-height:52px;margin-top:10px}
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="logo-row">
+        <div class="logo-box"><img src="../assets/guild-emblem.png" alt="ASHAMONI"></div>
+        <div>
+            <div class="brand-name">ASHAMONI</div>
+            <div class="brand-sub">Bot Control Panel</div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" type="button" onclick="switchTab('login',this)">Login</button>
+        <button class="tab" type="button" onclick="switchTab('register',this)">Sign Up</button>
+    </div>
+
+    <form onsubmit="submitForm(event)">
+        <div class="field"><i class="fa-solid fa-user"></i>
+            <input id="username" type="text" placeholder="Username" autocomplete="username" required>
+        </div>
+        <div class="field"><i class="fa-solid fa-lock"></i>
+            <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        </div>
+        <div class="field" id="confirm-field"><i class="fa-solid fa-lock"></i>
+            <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="new-password">
+        </div>
+        <div id="err" class="err"></div>
+        <button class="btn" type="submit" id="submit-btn">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+    </form>
+
+    <div class="foot">ASHAMONI BR RANK GLORY SYSTEM</div>
+</div>
+
+<script>
+const FB_URL = "https://seyam-51957-default-rtdb.firebaseio.com/ashamoni";
+const DASHBOARD_URL = location.protocol === "file:" ? "dashboard.html" : "/dashboard";
+let mode = "login";
+
+function fbKey(s){
+    return encodeURIComponent(String(s || "").trim().toLowerCase())
+        .replace(/\./g, "%2E").replace(/#/g, "%23").replace(/\$/g, "%24")
+        .replace(/\[/g, "%5B").replace(/\]/g, "%5D");
+}
+
+async function fbGet(path){
+    const r = await fetch(`${FB_URL}/${path}.json`);
+    if(!r.ok) throw new Error("Firebase error " + r.status);
+    return await r.json();
+}
+async function fbPut(path, data){
+    const r = await fetch(`${FB_URL}/${path}.json`, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error("Firebase write error " + r.status);
+    return await r.json();
+}
+
+function saveSession(username, password){
+    try{
+        localStorage.setItem("ashamoni_session", JSON.stringify({
+            username,
+            password,
+            key: fbKey(username),
+            savedAt: Date.now()
+        }));
+    }catch(e){}
+}
+
+// Auto-login if session is already saved
+(async function autoRestore(){
+    try{
+        const raw = localStorage.getItem("ashamoni_session");
+        if(!raw) return;
+        const s = JSON.parse(raw);
+        if(!s || !s.username || !s.password) return;
+        const user = await fbGet("users/" + fbKey(s.username));
+        if(user && user.password === s.password){
+            // Sync backend session in background if available
+            fetch("/api/auth/login", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({username: user.username, password: s.password})
+            }).catch(()=>{});
+            location.replace(DASHBOARD_URL);
+        }
+    }catch(e){}
+})();
+
+function switchTab(m, btn){
+    mode = m;
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("submit-btn").innerHTML = m === "login"
+        ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
+        : '<i class="fa-solid fa-user-plus"></i> Create Account';
+    document.getElementById("confirm-field").style.display = m === "register" ? "block" : "none";
+    document.getElementById("err").innerText = "";
+    document.getElementById("confirm").value = "";
+}
+
+async function submitForm(e){
+    e.preventDefault();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const err = document.getElementById("err");
+    const btn = document.getElementById("submit-btn");
+    err.innerText = "";
+
+    if(username.length < 2){ err.innerText = "❌ Username must be at least 2 characters"; return; }
+    if(password.length < 4){ err.innerText = "❌ Password must be at least 4 characters"; return; }
+    if(mode === "register"){
+        const confirm = document.getElementById("confirm").value;
+        if(password !== confirm){ err.innerText = "❌ Password doesn't match!"; return; }
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Please wait...';
+
+    try{
+        const key = fbKey(username);
+        if(mode === "register"){
+            // Clear any previous session/cache so brand-new account starts 100% isolated
+            try{
+                localStorage.removeItem("ashamoni_session");
+                localStorage.removeItem("ashamoni_notices");
+            }catch(_){}
+            await fetch("/api/auth/logout", {method:"POST", credentials:"same-origin"}).catch(()=>{});
+
+            const existing = await fbGet("users/" + key);
+            if(existing && existing.username){
+                err.innerText = "❌ Username already exists!";
+                return;
+            }
+            const newUser = {
+                username,
+                password,
+                credits: 0,
+                spent: 0,
+                guilds: [],
+                history: [],
+                createdAt: Math.floor(Date.now()/1000)
+            };
+            await fbPut("users/" + key, newUser);
+            // Also register & login on backend if available
+            await fetch("/api/auth/register", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({username, password})
+            }).catch(()=>{});
+            await fetch("/api/auth/login", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({username, password})
+            }).catch(()=>{});
+
+            saveSession(username, password);
+            location.href = DASHBOARD_URL;
+            return;
+        } else {
+            const user = await fbGet("users/" + key);
+            if(!user || !user.username){
+                // Check backend fallback if user existed only on old backend
+                const br = await fetch("/api/auth/login", {
+                    method:"POST", credentials:"same-origin",
+                    headers:{"Content-Type":"application/json"},
+                    body: JSON.stringify({username, password})
+                }).catch(()=>null);
+                if(br && br.ok){
+                    const bd = await br.json().catch(()=>({}));
+                    if(bd.ok){
+                        const meR = await fetch("/api/auth/me", {credentials:"same-origin"}).then(r=>r.json()).catch(()=>({}));
+                        await fbPut("users/" + key, {
+                            username,
+                            password,
+                            credits: Number(meR.credits || 0),
+                            spent: 0,
+                            guilds: Array.isArray(meR.guilds) ? meR.guilds : [],
+                            history: [],
+                            createdAt: Math.floor(Date.now()/1000)
+                        });
+                        saveSession(username, password);
+                        location.href = DASHBOARD_URL;
+                        return;
+                    }
+                }
+                err.innerText = "❌ Account not found!";
+                return;
+            }
+            if(user.password !== password){
+                err.innerText = "❌ Wrong password!";
+                return;
+            }
+            // Keep backend session synced in background
+            await fetch("/api/auth/login", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({username: user.username, password})
+            }).catch(()=>{});
+
+            saveSession(user.username, password);
+            location.href = DASHBOARD_URL;
+        }
+    }catch(ex){
+        err.innerText = "❌ Connection error (" + (ex.message || "check Firebase") + ")";
+    }finally{
+        btn.disabled = false;
+        btn.innerHTML = mode === "login"
+            ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
+            : '<i class="fa-solid fa-user-plus"></i> Create Account';
+    }
+}
+</script>
+</body>
+</html>

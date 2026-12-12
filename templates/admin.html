@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHAMONI — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{--bg:#11120d;--card:#24241e;--line:rgba(216,207,188,.16);--line2:rgba(216,207,188,.25);--gold:#d8cfbc;--gold2:#fffbf4;--green:#4ce5a0;--red:#ff788d;--text:#fffbf4;--dim:#c4c0b3;--muted:#969284}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+html,body{min-height:100vh;background:radial-gradient(ellipse at 12% 4%,rgba(154,150,131,.31),transparent 38%),radial-gradient(ellipse at 88% 24%,rgba(192,198,166,.13),transparent 32%),radial-gradient(ellipse at 72% 92%,rgba(216,207,188,.13),transparent 36%),linear-gradient(145deg,#171811,#282920 52%,#171811);color:var(--text);padding-bottom:44px}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,251,244,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,251,244,.03) 1px,transparent 1px);background-size:36px 36px}
+.shell{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:24px 24px 64px}
+
+#login-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,rgba(86,84,73,.28),transparent 46%),rgba(10,11,8,.96);backdrop-filter:blur(20px)}
+.login-screen-inner{width:100%;max-width:430px}
+.login-card{position:relative;padding:34px 32px 30px;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#24241e 0%,#171811 52%,#11120d 100%);border:1px solid rgba(216,207,188,.25);box-shadow:0 30px 80px rgba(0,0,0,.75)}
+.login-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#565449,#d8cfbc,#fffbf4,transparent)}
+.lg-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.lg-ic{width:54px;height:54px;border-radius:16px;overflow:hidden;background:#080706;border:1px solid rgba(255,251,244,.35);box-shadow:0 0 24px rgba(216,207,188,.18);flex-shrink:0}
+.lg-ic img,.tb-ic img{display:block;width:100%;height:100%;object-fit:cover}
+.lg-title{font-family:Orbitron,sans-serif;font-size:17px;font-weight:900;letter-spacing:1.7px;color:#fffbf4}
+.lg-sub{font-size:9px;color:#c4c0b3;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-top:3px}
+.lg-field{position:relative;margin-bottom:12px}
+.lg-field i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#c4c0b3;font-size:14px}
+.lg-field input{width:100%;height:48px;padding:12px 48px 12px 44px;border-radius:12px;border:1px solid rgba(216,207,188,.25);background:rgba(17,18,13,.82);color:#fffbf4;font-size:13px;outline:none;font-family:'JetBrains Mono',monospace;letter-spacing:1.4px}
+.lg-field input:focus{border-color:#d8cfbc;box-shadow:0 0 0 3px rgba(216,207,188,.12)}
+.password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#c4c0b3;cursor:pointer}
+.lg-btn{width:100%;height:48px;border:1px solid rgba(255,251,244,.75);border-radius:12px;cursor:pointer;font-size:12px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#171811;background:linear-gradient(135deg,#fffbf4,#d8cfbc);box-shadow:0 9px 26px rgba(216,207,188,.2)}
+.lg-err{min-height:16px;text-align:center;margin-top:10px;color:#ff8496;font-size:12px;font-weight:700}
+.login-note{display:flex;align-items:center;gap:8px;margin-top:14px;color:#c4c0b3;font-size:10px}
+
+#admin-content{display:none}
+.topbar{position:sticky;top:10px;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:linear-gradient(145deg,#24241e 0%,#171811 52%,#11120d 100%);border:1px solid rgba(216,207,188,.25);border-radius:18px;margin-bottom:18px;gap:10px;flex-wrap:wrap;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-ic{width:44px;height:44px;border-radius:14px;overflow:hidden;background:#080706;border:1px solid rgba(255,251,244,.35);flex-shrink:0}
+.tb-name{font-family:Orbitron,sans-serif;font-size:15px;font-weight:900;letter-spacing:1.5px;color:#fffbf4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-sub{font-size:9px;color:var(--dim);letter-spacing:1.4px;text-transform:uppercase;font-weight:700;margin-top:3px}
+.tb-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(76,229,160,.14);border:1px solid rgba(76,229,160,.35);color:#4ce5a0;font:800 9.5px 'JetBrains Mono',monospace;letter-spacing:.6px}
+.live-badge i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:livePulse 1.4s infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.btn{min-height:39px;padding:9px 14px;border-radius:10px;border:1px solid rgba(255,251,244,.22);background:linear-gradient(135deg,rgba(216,207,188,.13),rgba(86,84,73,.34));color:#fffbf4;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.2s}
+.btn:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(255,251,244,.45)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,#fffbf4,#d8cfbc);color:#171811;border-color:rgba(255,251,244,.75)}
+.btn-warn{background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(180,120,20,.35));border-color:rgba(251,191,36,.45);color:#fde68a}
+.btn-danger{background:linear-gradient(135deg,rgba(239,68,68,.24),rgba(120,30,30,.45));border-color:rgba(248,113,113,.45);color:#fecaca}
+.btn-sm{min-height:30px;padding:5px 10px;font-size:10.5px;border-radius:8px}
+
+.admin-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:18px 2px 14px;flex-wrap:wrap}
+.intro-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:#d8cfbc}
+.intro-title{font-size:clamp(22px,3vw,29px);font-weight:850;letter-spacing:-.6px;color:#fffbf4;margin-top:4px}
+.intro-copy{font-size:12px;color:#c4c0b3;margin-top:4px}
+.admin-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-search{width:min(280px,100%);height:40px;padding:0 13px;border:1px solid var(--line2);border-radius:11px;background:rgba(17,18,13,.82);color:#fffbf4;outline:none}
+.admin-search:focus{border-color:#d8cfbc}
+
+.admin-nav{position:sticky;top:82px;z-index:90;display:flex;gap:5px;overflow-x:auto;margin:0 0 16px;padding:7px;border:1px solid rgba(255,251,244,.22);border-radius:14px;background:rgba(36,36,30,.94);backdrop-filter:blur(18px);scrollbar-width:none}
+.admin-nav::-webkit-scrollbar{display:none}
+.admin-nav a{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;color:#e4e0d5;text-decoration:none;font-size:11px;font-weight:750;transition:.2s}
+.admin-nav a:hover,.admin-nav a.active{background:linear-gradient(100deg,rgba(216,207,188,.22),rgba(160,165,138,.16));color:#fffbf4;box-shadow:inset 3px 0 #fffbf4}
+.admin-nav i{font-size:11px;color:#d8cfbc}
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat-box{background:linear-gradient(145deg,#24241e 0%,#171811 52%,#11120d 100%);border:1px solid rgba(216,207,188,.25);border-radius:15px;padding:15px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.stat-box .lbl{font-size:9.5px;color:#c4c0b3;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+.stat-box .val{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,2.2vw,26px);font-weight:900;margin-top:8px;background:linear-gradient(100deg,#fffbf4,#d8cfbc 75%,#aaa895);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.control-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;margin-bottom:16px;background:linear-gradient(145deg,#24241e 0%,#171811 52%,#11120d 100%);border:1px solid rgba(216,207,188,.28)}
+.control-bar-info{font-size:12px;color:#d8cfbc;font-weight:700}
+.control-bar-info span{display:block;font-size:10.5px;color:#969284;font-weight:600;margin-top:2px}
+.control-bar-btns{display:flex;gap:9px;flex-wrap:wrap}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(145deg,#24241e 0%,#171811 52%,#11120d 100%);border:1px solid rgba(216,207,188,.25);border-radius:16px;overflow:hidden;scroll-margin-top:145px;box-shadow:0 18px 42px rgba(0,0,0,.35)}
+.card-head{min-height:56px;padding:13px 17px;border-bottom:1px solid var(--line);background:rgba(17,18,13,.5);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-head-l{display:flex;align-items:center;gap:10px}
+.card-ic{width:33px;height:33px;border-radius:10px;background:rgba(216,207,188,.18);color:#fffbf4;display:flex;align-items:center;justify-content:center;font-size:13px}
+.card-title{font-size:13.5px;font-weight:800;color:#fffbf4}
+.card-body{padding:17px}
+
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.preset-btn{padding:6px 11px;border-radius:8px;border:1px solid rgba(216,207,188,.28);background:rgba(17,18,13,.75);color:#e5decc;font:800 11px 'JetBrains Mono',monospace;cursor:pointer;transition:.18s}
+.preset-btn:hover,.preset-btn.active{background:linear-gradient(135deg,#fffbf4,#d8cfbc);color:#171811;border-color:#fffbf4}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;color:#c4c0b3;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.field input,.field textarea{width:100%;padding:11px 13px;border-radius:11px;border:1px solid rgba(216,207,188,.24);background:rgba(17,18,13,.82);color:#fffbf4;font-size:13.5px;outline:none}
+.field input:focus,.field textarea:focus{border-color:#d8cfbc;box-shadow:0 0 0 3px rgba(216,207,188,.12)}
+.field textarea{resize:vertical;min-height:84px}
+
+.info{padding:10px 12px;border-radius:10px;background:rgba(216,207,188,.1);border:1px solid rgba(255,251,244,.2);color:#e8e1d1;font-size:11px;line-height:1.55;margin-bottom:12px;display:flex;gap:8px}
+.info i{color:#d8cfbc;margin-top:2px}
+
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;font-weight:700;display:none}
+.msg.ok{background:rgba(76,229,160,.1);border:1px solid rgba(76,229,160,.35);color:#86efac;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.msg.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);color:#fca5a5;display:block}
+
+.scroll{max-height:420px;overflow-y:auto;padding:13px}
+.scroll::-webkit-scrollbar{width:6px}
+.scroll::-webkit-scrollbar-thumb{background:#3c3c32;border-radius:10px}
+
+.row{padding:12px 14px;border-radius:12px;background:linear-gradient(110deg,rgba(36,36,30,.88),rgba(17,18,13,.94));border:1px solid rgba(255,251,244,.16);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row:last-child{margin-bottom:0}
+.row:hover{border-color:rgba(255,251,244,.32)}
+.row-code{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#e5decc;letter-spacing:.5px}
+.row-meta{display:flex;gap:10px;font-size:10.5px;color:#c4c0b3;margin-top:4px;flex-wrap:wrap}
+.row-meta b{color:#4ce5a0}
+.row-meta .used{color:#ff9ba8}
+.copy{padding:6px 10px;border-radius:8px;background:rgba(86,84,73,.42);border:1px solid rgba(216,207,188,.25);color:#fffbf4;font-size:10.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.copy:hover{border-color:#fffbf4}
+.user-name{font-size:13px;font-weight:800;color:#fffbf4}
+.user-meta{font-size:10.5px;color:#c4c0b3;margin-top:3px}
+.user-cred{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;color:#e5decc}
+
+.log-line{padding:7px 10px;border-radius:8px;font:11px/1.45 'JetBrains Mono',monospace;border-bottom:1px solid rgba(216,207,188,.08);display:flex;gap:8px}
+.log-line time{color:#969284;flex-shrink:0}
+.log-line.success{color:#86efac}.log-line.warning{color:#fde68a}.log-line.error{color:#fca5a5}.log-line.info{color:#d8d5c9}
+
+.empty{text-align:center;padding:32px 16px;color:#969284;font-size:12px}
+.empty i{font-size:28px;color:#565449;display:block;margin-bottom:8px}
+.section-card{margin-top:16px}
+
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 16px;border-radius:12px;background:rgba(24,25,19,.97);border:1px solid rgba(216,207,188,.3);font-size:12px;font-weight:700;min-width:220px;color:#fffbf4;animation:slideIn .3s}
+.toast.success{border-color:rgba(76,229,160,.45);color:#86efac}
+.toast.error{border-color:rgba(248,113,113,.45);color:#fca5a5}
+.toast.info{border-color:rgba(216,207,188,.4);color:#e5decc}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+
+@media(min-width:761px){
+  .shell{display:grid;grid-template-columns:195px minmax(0,1fr);column-gap:22px;align-items:start}
+  .topbar,.admin-intro{grid-column:1/-1}
+  .admin-nav{grid-column:1;grid-row:3 / span 8;align-self:start;top:96px;display:flex;flex-direction:column;overflow:visible;margin:0;padding:10px}
+  .admin-nav a{padding:11px 12px}
+  .stat-strip,.control-bar,.grid,.section-card{grid-column:2}
+  .card{min-width:0}
+}
+@media(max-width:760px){
+  .shell{padding:12px 12px 34px;display:block}
+  .admin-intro{flex-direction:column;align-items:flex-start}
+  .admin-tools{width:100%}.admin-search{width:100%}
+  .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .admin-nav{top:0}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-screen-inner"><div class="login-card">
+        <div class="lg-head">
+            <div class="lg-ic"><img src="../assets/guild-emblem.png?v=2" alt="ASHAMONI"></div>
+            <div><div class="lg-title">ADMIN PANEL</div><div class="lg-sub">ASHAMONI • Master Access</div></div>
+        </div>
+        <form onsubmit="submitPw(event)">
+            <div class="lg-field"><i class="fa-solid fa-lock"></i>
+                <input id="pw" type="password" placeholder="ADMIN PASSWORD" autocomplete="current-password" required aria-label="Admin password">
+                <button class="password-toggle" id="pw-toggle" type="button" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button>
+            </div>
+            <div id="lg-err" class="lg-err" role="alert" aria-live="polite"></div>
+            <button class="lg-btn" id="admin-login-btn" type="submit"><i class="fa-solid fa-unlock"></i> Unlock Admin</button>
+        </form>
+        <div class="login-note"><i class="fa-solid fa-lock"></i><span>Protected admin access · Persistent session</span></div>
+    </div></div>
+</div>
+
+<div id="admin-content">
+<div class="shell">
+    <div class="topbar">
+        <div class="tb-left">
+            <div class="tb-ic"><img src="../assets/guild-emblem.png?v=2" alt="ASHAMONI"></div>
+            <div>
+                <div class="tb-name">ASHAMONI ADMIN <span class="live-badge"><i></i><span id="live-sync-txt">LIVE 2s</span></span></div>
+                <div class="tb-sub">ASHAMONI • Firebase Real-Time &amp; Bot Control</div>
+            </div>
+        </div>
+        <div class="tb-actions">
+            <button class="btn btn-danger" type="button" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
+        </div>
+    </div>
+
+    <div class="admin-intro">
+        <div>
+            <div class="intro-kicker">ASHAMONI · REAL-TIME CONTROL ROOM</div>
+            <div class="intro-title">Live Guilds, Bots &amp; Redeem Center</div>
+            <div class="intro-copy">Real-time bot control, instant ASHAMONI redeem codes, and Firebase user sync.</div>
+        </div>
+        <div class="admin-tools">
+            <input id="admin-search" class="admin-search" type="search" placeholder="Search guild ID, bots, users, codes…" aria-label="Search admin records">
+            <button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Admin sections">
+        <a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a>
+        <a href="#live-telemetry"><i class="fa-solid fa-tower-broadcast"></i>Live Guilds</a>
+        <a href="#tools"><i class="fa-solid fa-ticket"></i>Redeem &amp; Tools</a>
+        <a href="#coupons"><i class="fa-solid fa-key"></i>Redeem Codes</a>
+        <a href="#users"><i class="fa-solid fa-users"></i>Users</a>
+        <a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+    </nav>
+
+    <!-- User & Economy Overview -->
+    <div class="stat-strip" id="overview">
+        <div class="stat-box"><div class="lbl">Total Users</div><div class="val" id="st-users">0</div></div>
+        <div class="stat-box"><div class="lbl">Total Credits</div><div class="val" id="st-credits">0</div></div>
+        <div class="stat-box"><div class="lbl">Total Spent</div><div class="val" id="st-spent">0</div></div>
+        <div class="stat-box"><div class="lbl">Redeem Codes</div><div class="val" id="st-coupons">0</div></div>
+    </div>
+
+    <!-- Real-time Bot & Match Telemetry -->
+    <div class="stat-strip" id="live-telemetry">
+        <div class="stat-box"><div class="lbl">Live Online / Bots</div><div class="val" id="rt-bots">0/0</div></div>
+        <div class="stat-box"><div class="lbl">Active UDP Matches</div><div class="val" id="rt-active">0</div></div>
+        <div class="stat-box"><div class="lbl">Matches Done</div><div class="val" id="rt-matches">0</div></div>
+        <div class="stat-box"><div class="lbl">Live Total Glory</div><div class="val" id="rt-glory">0</div></div>
+    </div>
+
+    <!-- Master Bot Control Bar: All Stop + All Reset -->
+    <div class="control-bar">
+        <div class="control-bar-info">
+            Master Bot Controls
+            <span id="control-status-txt">Stop all running bots instantly or reset all playing IDs &amp; guilds</span>
+        </div>
+        <div class="control-bar-btns">
+            <button class="btn btn-warn" id="btn-all-stop" type="button" onclick="stopAllBots()"><i class="fa-solid fa-stop"></i> All Stop</button>
+            <button class="btn" id="btn-all-resume" type="button" onclick="resumeAllBots()"><i class="fa-solid fa-play"></i> All Resume</button>
+            <button class="btn btn-danger" id="btn-all-reset" type="button" onclick="allResetSystem()"><i class="fa-solid fa-trash-can"></i> All Reset</button>
+        </div>
+    </div>
+
+    <!-- Live Guilds (with Guild ID) & Live Bots + Logs -->
+    <div class="grid">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-shield-halved"></i></div><div class="card-title">Live Guilds &amp; Guild IDs</div></div>
+                <span style="font:700 10px 'JetBrains Mono',monospace;color:#c4c0b3" id="rt-teams-count">0 guilds</span>
+            </div>
+            <div class="scroll" id="live-guilds-box"><div class="empty"><i class="fa-solid fa-shield-halved"></i>No active guilds running right now</div></div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-robot"></i></div><div class="card-title">Running Bot Accounts</div></div>
+                <span style="font:700 10px 'JetBrains Mono',monospace;color:#c4c0b3" id="rt-accs-count">0 bots</span>
+            </div>
+            <div class="scroll" id="live-bots-box"><div class="empty"><i class="fa-solid fa-robot"></i>No bot accounts active right now</div></div>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-head">
+            <div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-terminal"></i></div><div class="card-title">Live Activity Log</div></div>
+            <button class="btn btn-sm" type="button" onclick="clearServerLogs()"><i class="fa-solid fa-eraser"></i> Clear Log</button>
+        </div>
+        <div class="scroll" id="live-logs-box" style="max-height:260px"><div class="empty"><i class="fa-solid fa-terminal"></i>No live logs yet</div></div>
+    </div>
+
+    <!-- Tools: Redeem Code Generator, Add Credits, Notices -->
+    <div class="grid section-card" id="tools">
+        <div class="card">
+            <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">Create Redeem Code (ASHAMONI-)</div></div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>Select how many credits to put in the code. It generates a random <b>ASHAMONI-</b> key automatically. Any user who pastes it gets the credits immediately!</div></div>
+                <div class="preset-row">
+                    <button class="preset-btn" type="button" onclick="setCouponCredits(1, this)">1</button>
+                    <button class="preset-btn active" type="button" onclick="setCouponCredits(4, this)">4</button>
+                    <button class="preset-btn" type="button" onclick="setCouponCredits(8, this)">8</button>
+                    <button class="preset-btn" type="button" onclick="setCouponCredits(12, this)">12</button>
+                    <button class="preset-btn" type="button" onclick="setCouponCredits(20, this)">20</button>
+                    <button class="preset-btn" type="button" onclick="setCouponCredits(50, this)">50</button>
+                    <button class="preset-btn" type="button" onclick="setCouponCredits(100, this)">100</button>
+                </div>
+                <div class="field"><label>Credits / Tokens Amount</label><input id="cp-credits" type="number" min="1" max="100000" value="4"></div>
+                <button class="btn btn-gold" type="button" style="width:100%;justify-content:center" onclick="createCoupon()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate ASHAMONI Key</button>
+                <div id="cp-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">Add Credits Manually</div></div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>Directly add or subtract credits for any registered user in real time.</div></div>
+                <div class="field"><label>Username</label><input id="ac-user" type="text" placeholder="username"></div>
+                <div class="field"><label>Amount</label><input id="ac-amt" type="number" value="10"></div>
+                <button class="btn btn-gold" type="button" style="width:100%;justify-content:center" onclick="addCredits()"><i class="fa-solid fa-coins"></i> Add Credits</button>
+                <div id="ac-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card" id="notices">
+            <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-bullhorn"></i></div><div class="card-title">Create Notice (Site-wide)</div></div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>All users see this popup in real time when opening the dashboard.</div></div>
+                <div class="field"><label>Title</label><input id="nt-title" type="text" placeholder="e.g. Important Update"></div>
+                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="e.g. IND Server Maintenance..."></textarea></div>
+                <button class="btn" type="button" style="width:100%;justify-content:center" onclick="createNotice()"><i class="fa-solid fa-plus"></i> Post Notice</button>
+                <div id="nt-resp" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-list"></i></div><div class="card-title">Active Notices</div></div></div>
+            <div class="scroll" id="notices-box" style="max-height:270px"><div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div></div>
+        </div>
+    </div>
+
+    <div class="card section-card" id="coupons">
+        <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">All Redeem Codes (Real-Time)</div></div></div>
+        <div class="scroll" id="coupons-box"><div class="empty"><i class="fa-solid fa-ticket"></i>Loading...</div></div>
+    </div>
+
+    <div class="card section-card" id="users">
+        <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-users"></i></div><div class="card-title">All Users (Real-Time)</div></div></div>
+        <div class="scroll" id="users-box"><div class="empty"><i class="fa-solid fa-users"></i>Loading...</div></div>
+    </div>
+
+    <div class="card section-card" id="history">
+        <div class="card-head"><div class="card-head-l"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">Launch History (All Users)</div></div></div>
+        <div class="scroll" id="history-box"><div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>Loading...</div></div>
+    </div>
+</div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+const ADMIN_PASS = "ASHAMONI";
+const FB_URL = "https://seyam-51957-default-rtdb.firebaseio.com/ashamoni";
+let refreshTimer = null;
+let isRefreshing = false;
+let latestStats = { accounts: [], clans: {}, logs: [] };
+let latestTeams = [];
+let fbUsersCache = {};
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+function fbKey(s){
+    return encodeURIComponent(String(s || "").trim().toLowerCase())
+        .replace(/\./g, "%2E").replace(/#/g, "%23").replace(/\$/g, "%24")
+        .replace(/\[/g, "%5B").replace(/\]/g, "%5D");
+}
+function toast(msg, type="info"){
+    const w = document.getElementById("toast-wrap");
+    const t = document.createElement("div");
+    t.className = "toast " + type; t.innerText = msg;
+    w.appendChild(t);
+    setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),300)},3000);
+}
+function patchHtml(el, html){
+    if(!el || el._last === html) return;
+    el._last = html;
+    el.innerHTML = html;
+}
+function applySearchFilter(){
+    const query = (document.getElementById("admin-search").value || "").trim().toLowerCase();
+    document.querySelectorAll("#notices-box .row,#coupons-box .row,#users-box .row,#history-box .row,#live-guilds-box .row,#live-bots-box .row").forEach(row=>{
+        row.hidden = query !== "" && !row.textContent.toLowerCase().includes(query);
+    });
+}
+
+// Firebase RTDB Helpers
+async function fbGet(path){
+    const r = await fetch(`${FB_URL}/${path}.json`);
+    if(!r.ok) throw new Error("Firebase read error " + r.status);
+    return await r.json();
+}
+async function fbPut(path, data){
+    const r = await fetch(`${FB_URL}/${path}.json`, {
+        method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error("Firebase write error " + r.status);
+    return await r.json();
+}
+async function fbPatch(path, data){
+    const r = await fetch(`${FB_URL}/${path}.json`, {
+        method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error("Firebase patch error " + r.status);
+    return await r.json();
+}
+async function fbDelete(path){
+    const r = await fetch(`${FB_URL}/${path}.json`, {method: "DELETE"});
+    if(!r.ok) throw new Error("Firebase delete error " + r.status);
+}
+
+function setCouponCredits(val, btn){
+    document.getElementById("cp-credits").value = val;
+    document.querySelectorAll(".preset-btn").forEach(b=>b.classList.remove("active"));
+    if(btn) btn.classList.add("active");
+}
+
+async function submitPw(e){
+    e.preventDefault();
+    const pw = document.getElementById("pw").value.trim();
+    const err = document.getElementById("lg-err");
+    const loginButton = document.getElementById("admin-login-btn");
+    err.innerText = "";
+    loginButton.disabled = true;
+    loginButton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying access';
+    try{
+        if(pw === ADMIN_PASS){
+            localStorage.setItem("ashamoni_admin_auth", "1");
+            fetch("/api/admin/login", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({password: pw})
+            }).catch(()=>{});
+            showAdminContent();
+        } else {
+            err.innerText = "Wrong password";
+        }
+    }finally{
+        loginButton.disabled = false;
+        loginButton.innerHTML = '<i class="fa-solid fa-unlock"></i> Unlock Admin';
+    }
+}
+
+function showAdminContent(){
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("admin-content").style.display = "block";
+    refreshAll();
+    if(!refreshTimer){
+        refreshTimer = setInterval(refreshAll, 2000);
+    }
+}
+
+async function checkSession(){
+    if(localStorage.getItem("ashamoni_admin_auth") === "1"){
+        showAdminContent();
+        return;
+    }
+}
+
+async function refreshAll(){
+    if(isRefreshing) return;
+    isRefreshing = true;
+    try{
+        await Promise.all([
+            loadFirebaseData(),
+            loadLiveTelemetry()
+        ]);
+        applySearchFilter();
+        const t = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+        document.getElementById("live-sync-txt").innerText = "LIVE • " + t;
+    }finally{
+        isRefreshing = false;
+    }
+}
+
+async function loadFirebaseData(){
+    try{
+        const root = await fbGet("") || {};
+        const usersObj = root.users || {};
+        const couponsObj = root.coupons || {};
+        const noticesObj = root.notices || {};
+        const historyObj = root.history || {};
+        fbUsersCache = usersObj;
+
+        const usersList = Object.values(usersObj).filter(Boolean);
+        const couponsList = Object.values(couponsObj).filter(Boolean).sort((a,b)=>(b.created_at||0)-(a.created_at||0));
+        const noticesList = Object.values(noticesObj).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0));
+
+        // Combine global history + per-user history
+        const histList = Object.values(historyObj).filter(Boolean);
+        usersList.forEach(u => {
+            (u.history || []).forEach(h => {
+                if(!histList.some(x => x.at === h.at && x.guild_id === h.guild_id && x.username === u.username)){
+                    histList.push(Object.assign({username: u.username}, h));
+                }
+            });
+        });
+        histList.sort((a,b)=>(b.at||0)-(a.at||0));
+
+        document.getElementById("st-users").innerText = usersList.length;
+        document.getElementById("st-credits").innerText = usersList.reduce((s,u)=>s+Number(u.credits||0),0);
+        document.getElementById("st-spent").innerText = usersList.reduce((s,u)=>s+Number(u.spent||0),0);
+        document.getElementById("st-coupons").innerText = couponsList.length;
+
+        // Notices
+        const nBox = document.getElementById("notices-box");
+        patchHtml(nBox, noticesList.length
+            ? noticesList.map(n => `
+                <div class="row">
+                    <div style="flex:1;min-width:0">
+                        <div class="user-name">${esc(n.title)}</div>
+                        <div class="user-meta" style="white-space:normal;line-height:1.4">${esc(n.message).slice(0,140)}</div>
+                    </div>
+                    <button class="copy" type="button" onclick="dismissNotice('${esc(n.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>`).join("")
+            : '<div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div>');
+
+        // Coupons
+        const cBox = document.getElementById("coupons-box");
+        patchHtml(cBox, couponsList.length
+            ? couponsList.map(c => `
+                <div class="row">
+                    <div>
+                        <div class="row-code">${esc(c.code)}</div>
+                        <div class="row-meta">
+                            <span><b>${Number(c.credits||0)}</b> credits</span>
+                            ${c.used_by ? `<span class="used">Used by <b>${esc(c.used_by)}</b></span>` : '<span style="color:#4ce5a0">Active · Ready to redeem</span>'}
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                        <button class="copy" type="button" onclick="copyCode('${esc(c.code)}')"><i class="fa-solid fa-copy"></i> Copy</button>
+                        <button class="btn btn-danger btn-sm" type="button" onclick="deleteCoupon('${esc(c.code)}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`).join("")
+            : '<div class="empty"><i class="fa-solid fa-ticket"></i>No redeem codes yet</div>');
+
+        // Users
+        const uBox = document.getElementById("users-box");
+        patchHtml(uBox, usersList.length
+            ? usersList.map(u => `
+                <div class="row">
+                    <div>
+                        <div class="user-name">${esc(u.username)}</div>
+                        <div class="user-meta">${(u.guilds||[]).length} guilds • Spent ${Number(u.spent||0)} credits</div>
+                    </div>
+                    <div class="user-cred">${Number(u.credits||0)} cr</div>
+                </div>`).join("")
+            : '<div class="empty"><i class="fa-solid fa-users"></i>No users registered yet</div>');
+
+        // History
+        const hBox = document.getElementById("history-box");
+        patchHtml(hBox, histList.length
+            ? histList.slice(0, 100).map(h => {
+                const ts = h.at ? new Date(h.at*1000).toLocaleString() : "—";
+                return `<div class="row">
+                    <div>
+                        <div class="user-name">@${esc(h.username || "user")} → ${esc(h.guild_name || ("Guild " + h.guild_id))}</div>
+                        <div class="user-meta">Guild ID: ${esc(h.guild_id || "—")} • ${esc(h.region||"BD")} • ${h.count || 0} bots • ${ts}</div>
+                    </div>
+                </div>`;
+            }).join("")
+            : '<div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>No launch history yet</div>');
+    }catch(e){
+        // Helpful feedback if Firebase rules deny read/write
+        console.warn("Firebase error:", e);
+    }
+}
+
+async function loadLiveTelemetry(){
+    try{
+        const [sr, tr] = await Promise.all([
+            fetch("/api/stats", {credentials:"same-origin"}),
+            fetch("/api/teams", {credentials:"same-origin"})
+        ]);
+        const d = await sr.json().catch(()=>({}));
+        const td = await tr.json().catch(()=>({teams:[]}));
+        const accs = Array.isArray(d.accounts) ? d.accounts : [];
+        const clanMap = d.clans || {};
+        let teams = (td && Array.isArray(td.teams)) ? td.teams : [];
+
+        // If /api/teams is empty, synthesize guilds from accounts.clan_id + clans + Firebase user guilds
+        const seenGuilds = new Set(teams.map(t => String(t.clan_id || t.guild_id || "")).filter(Boolean));
+        accs.forEach(a => {
+            const cid = String(a.clan_id || "");
+            if(cid && !seenGuilds.has(cid)){
+                seenGuilds.add(cid);
+                const cObj = clanMap[cid] || {};
+                teams.push({
+                    clan_id: cid,
+                    guild_id: cid,
+                    clan_name: cObj.clan_name || ("Guild " + cid),
+                    region: a.region || cObj.region || "BD",
+                    uids: accs.filter(x=>String(x.clan_id||"")===cid).map(x=>x.uid),
+                    count: accs.filter(x=>String(x.clan_id||"")===cid).length,
+                    alive_bots: accs.filter(x=>String(x.clan_id||"")===cid && !x.is_paused).length,
+                    active_matches: Math.max(0, ...accs.filter(x=>String(x.clan_id||"")===cid).map(x=>Number(x.active_matches||0))),
+                    matches_played: Math.max(0, ...accs.filter(x=>String(x.clan_id||"")===cid).map(x=>Number(x.matches_played||0))),
+                    group_glory: accs.filter(x=>String(x.clan_id||"")===cid).reduce((s,x)=>s+Number(x.gained_exp||0),0)
+                });
+            }
+        });
+
+        // Also show guilds launched by users in Firebase if not yet in live teams
+        Object.values(fbUsersCache || {}).forEach(u => {
+            (u && u.guilds ? u.guilds : []).forEach(g => {
+                const cid = String((typeof g === "object" ? (g.guild_id || g.clan_id) : g) || "");
+                if(cid && !seenGuilds.has(cid)){
+                    seenGuilds.add(cid);
+                    const cObj = clanMap[cid] || {};
+                    teams.push({
+                        clan_id: cid,
+                        guild_id: cid,
+                        clan_name: (g && g.guild_name) || cObj.clan_name || ("Guild " + cid),
+                        region: (g && g.region) || "BD",
+                        owner: u.username,
+                        uids: [],
+                        count: (g && g.count) || 0,
+                        alive_bots: 0,
+                        active_matches: 0,
+                        matches_played: 0,
+                        group_glory: 0,
+                        from_firebase: true
+                    });
+                }
+            });
+        });
+
+        latestStats = { accounts: accs, clans: clanMap, logs: d.logs || [] };
+        latestTeams = teams;
+
+        const totalAccs = Number(d.total_accounts || accs.length);
+        const totalOnline = Number(d.total_online || accs.filter(a=>!a.is_paused && String(a.status||"").toUpperCase()!=="OFFLINE").length);
+        document.getElementById("rt-bots").innerText = `${totalOnline}/${totalAccs}`;
+        document.getElementById("rt-active").innerText = Number(d.total_active_matches || 0).toLocaleString();
+        document.getElementById("rt-matches").innerText = Number(d.total_matches || 0).toLocaleString();
+        document.getElementById("rt-glory").innerText = Number(d.total_glory || 0).toLocaleString();
+        document.getElementById("rt-teams-count").innerText = `${teams.length} guild${teams.length===1?"":"s"}`;
+        document.getElementById("rt-accs-count").innerText = `${accs.length} bot${accs.length===1?"":"s"}`;
+
+        const gBox = document.getElementById("live-guilds-box");
+        patchHtml(gBox, teams.length
+            ? teams.map(t => {
+                const cid = String(t.clan_id || t.guild_id || t.group_id || "");
+                const cInfo = clanMap[cid] || t.clan_info || {};
+                const cname = cInfo.clan_name || t.clan_name || ("Guild " + cid);
+                const ownerTag = t.owner ? ` • @${esc(t.owner)}` : "";
+                return `<div class="row">
+                    <div style="flex:1;min-width:0">
+                        <div class="user-name">${esc(cname)}</div>
+                        <div class="row-meta">
+                            <span>Guild ID: <b>${esc(cid || "—")}</b></span>
+                            <span>${esc(t.region||"BD")}${ownerTag}</span>
+                            <span>Bots: ${t.alive_bots ?? t.count ?? 0}/${t.count ?? 0}</span>
+                            <span>UDP: ${t.active_matches ?? 0} live</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <div class="user-cred" style="margin-right:4px">+${Number(t.group_glory || t.total_gained_exp || 0).toLocaleString()}</div>
+                        <button class="btn btn-warn btn-sm" type="button" onclick="stopGuild('${esc(cid)}')" title="Stop/Resume Guild"><i class="fa-solid fa-stop"></i></button>
+                        <button class="btn btn-danger btn-sm" type="button" onclick="deleteGuild('${esc(cid)}')" title="Delete Guild"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join("")
+            : '<div class="empty"><i class="fa-solid fa-shield-halved"></i>No active guilds running right now</div>');
+
+        const bBox = document.getElementById("live-bots-box");
+        patchHtml(bBox, accs.length
+            ? accs.map(a => {
+                const uid = String(a.uid || "");
+                const st = String(a.status || "ONLINE").toUpperCase();
+                const paused = !!(a.is_paused || st === "PAUSED");
+                return `<div class="row">
+                    <div style="flex:1;min-width:0">
+                        <div class="user-name">${esc(a.nickname || uid)} <span style="font-size:10px;color:#c4c0b3">(${esc(a.region||"BD")})</span></div>
+                        <div class="row-meta">
+                            <span>UID: ${esc(uid)}</span>
+                            ${a.clan_id ? `<span>Guild ID: <b>${esc(a.clan_id)}</b></span>` : ""}
+                            <span style="color:${paused?"#fde68a":"#4ce5a0"}">${esc(paused?"PAUSED":st)}</span>
+                            <span>${a.active_matches||0} live • ${a.matches_played||0} done</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <button class="btn btn-warn btn-sm" type="button" onclick="toggleBot('${esc(uid)}')"><i class="fa-solid ${paused?"fa-play":"fa-stop"}"></i></button>
+                        <button class="btn btn-danger btn-sm" type="button" onclick="deleteBot('${esc(uid)}','${esc(a.auth_uid||"")}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join("")
+            : '<div class="empty"><i class="fa-solid fa-robot"></i>No bot accounts active right now</div>');
+
+        const lBox = document.getElementById("live-logs-box");
+        const recent = (d.logs || []).slice(-80).reverse();
+        patchHtml(lBox, recent.length
+            ? recent.map(x => `<div class="log-line ${esc(x.type || x.level || "info")}"><time>${esc(x.time || "")}</time><span>${esc(x.message || "")}</span></div>`).join("")
+            : '<div class="empty"><i class="fa-solid fa-terminal"></i>No live logs yet</div>');
+    }catch(e){}
+}
+
+// Master Controls: All Stop, All Resume, All Reset
+async function stopAllBots(){
+    const btn = document.getElementById("btn-all-stop");
+    btn.disabled = true;
+    try{
+        const accs = latestStats.accounts || [];
+        const unpaused = accs.filter(a => !a.is_paused && String(a.status||"").toUpperCase() !== "PAUSED");
+        if(unpaused.length > 0){
+            await Promise.all(unpaused.map(a =>
+                fetch("/api/account/pause", {
+                    method:"POST", headers:{"Content-Type":"application/json"},
+                    body: JSON.stringify({uid: a.uid})
+                }).catch(()=>{})
+            ));
+        } else {
+            await fetch("/api/account/pause_all", {method:"POST"}).catch(()=>{});
+        }
+        await fbPut("control/last_action", {action:"ALL_STOP", at: Math.floor(Date.now()/1000)}).catch(()=>{});
+        toast("All bots stopped!", "success");
+        setTimeout(refreshAll, 400);
+    }catch(e){ toast("Failed to stop all bots", "error"); }
+    finally{ btn.disabled = false; }
+}
+
+async function resumeAllBots(){
+    const btn = document.getElementById("btn-all-resume");
+    btn.disabled = true;
+    try{
+        const accs = latestStats.accounts || [];
+        const paused = accs.filter(a => a.is_paused || String(a.status||"").toUpperCase() === "PAUSED");
+        if(paused.length > 0){
+            await Promise.all(paused.map(a =>
+                fetch("/api/account/pause", {
+                    method:"POST", headers:{"Content-Type":"application/json"},
+                    body: JSON.stringify({uid: a.uid})
+                }).catch(()=>{})
+            ));
+        } else {
+            await fetch("/api/account/pause_all", {method:"POST"}).catch(()=>{});
+        }
+        toast("All bots resumed!", "success");
+        setTimeout(refreshAll, 400);
+    }catch(e){ toast("Failed to resume bots", "error"); }
+    finally{ btn.disabled = false; }
+}
+
+async function allResetSystem(){
+    if(!confirm("ALL RESET: Delete ALL playing guilds, ALL running bot IDs, and clear logs?")) return;
+    const btn = document.getElementById("btn-all-reset");
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Resetting...';
+    try{
+        // 1. Delete all running teams on bot server
+        const teamIds = [...new Set(latestTeams.map(t => String(t.clan_id || t.guild_id || "")).filter(Boolean))];
+        await Promise.all(teamIds.map(cid =>
+            fetch("/api/team/delete", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({clan_id: cid})
+            }).catch(()=>{})
+        ));
+        // 2. Delete all bot accounts on bot server
+        const accs = latestStats.accounts || [];
+        await Promise.all(accs.map(a =>
+            fetch("/api/account/delete", {
+                method:"POST", headers:{"Content-Type":"application/json"},
+                body: JSON.stringify({uid: a.uid, auth_uid: a.auth_uid || ""})
+            }).catch(()=>{})
+        ));
+        // 3. Clear server logs
+        await fetch("/api/logs/clear", {method:"POST"}).catch(()=>{});
+        // 4. Clear active guilds from all Firebase users (keep accounts & credits intact)
+        const usersObj = fbUsersCache || await fbGet("users") || {};
+        await Promise.all(Object.keys(usersObj).map(k =>
+            fbPatch("users/" + k, {guilds: []}).catch(()=>{})
+        ));
+        await fbPut("control/last_action", {action:"ALL_RESET", at: Math.floor(Date.now()/1000)}).catch(()=>{});
+        toast("All playing IDs & guilds deleted!", "success");
+        setTimeout(refreshAll, 500);
+    }catch(e){ toast("Reset error", "error"); }
+    finally{
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-trash-can"></i> All Reset';
+    }
+}
+
+async function stopGuild(clanId){
+    const team = latestTeams.find(t => String(t.clan_id||t.guild_id) === String(clanId));
+    const uids = (team && team.uids && team.uids.length)
+        ? team.uids
+        : (latestStats.accounts || []).filter(a => String(a.clan_id||"") === String(clanId)).map(a => a.uid);
+    if(!uids.length){ toast("No live bot UIDs for this guild", "info"); return; }
+    await Promise.all(uids.map(uid =>
+        fetch("/api/account/pause", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid})}).catch(()=>{})
+    ));
+    toast("Toggled Stop/Resume for Guild " + clanId, "success");
+    setTimeout(refreshAll, 400);
+}
+
+async function deleteGuild(clanId){
+    if(!confirm("Delete Guild " + clanId + " and stop its bots?")) return;
+    await fetch("/api/team/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({clan_id: clanId})}).catch(()=>{});
+    // Also remove from Firebase user guilds
+    const usersObj = fbUsersCache || {};
+    await Promise.all(Object.keys(usersObj).map(k => {
+        const u = usersObj[k];
+        if(!u || !Array.isArray(u.guilds)) return Promise.resolve();
+        const filtered = u.guilds.filter(g => String((typeof g === "object" ? (g.guild_id||g.clan_id) : g)) !== String(clanId));
+        if(filtered.length !== u.guilds.length) return fbPatch("users/" + k, {guilds: filtered}).catch(()=>{});
+    }));
+    toast("Guild " + clanId + " deleted", "success");
+    setTimeout(refreshAll, 400);
+}
+
+async function toggleBot(uid){
+    await fetch("/api/account/pause", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid})}).catch(()=>{});
+    toast("Bot " + uid + " toggled", "info");
+    setTimeout(refreshAll, 400);
+}
+
+async function deleteBot(uid, auth){
+    if(!confirm("Remove bot " + uid + "?")) return;
+    await fetch("/api/account/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid, auth_uid: auth})}).catch(()=>{});
+    toast("Bot removed", "success");
+    setTimeout(refreshAll, 400);
+}
+
+async function clearServerLogs(){
+    await fetch("/api/logs/clear", {method:"POST"}).catch(()=>{});
+    toast("Logs cleared", "success");
+    refreshAll();
+}
+
+// Redeem Code Creation (ASHAMONI-XXXXXXXX) in Firebase RTDB
+function genAshamoniCode(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let part = "";
+    for(let i=0;i<8;i++) part += chars[Math.floor(Math.random()*chars.length)];
+    return "ASHAMONI-" + part;
+}
+
+async function createCoupon(){
+    const credits = parseInt(document.getElementById("cp-credits").value, 10);
+    const msg = document.getElementById("cp-msg");
+    msg.className = "msg";
+    if(!credits || credits < 1){ toast("Credits ≥ 1 required", "error"); return; }
+    try{
+        const code = genAshamoniCode();
+        const coupon = {
+            code,
+            credits,
+            used_by: null,
+            used_at: null,
+            created_at: Math.floor(Date.now()/1000)
+        };
+        await fbPut("coupons/" + fbKey(code), coupon);
+        msg.className = "msg ok";
+        msg.innerHTML = `<span>✅ <b>${esc(code)}</b> (${credits} credits)</span><button class="copy" type="button" onclick="copyCode('${esc(code)}')"><i class="fa-solid fa-copy"></i> Copy</button>`;
+        toast("Created " + code, "success");
+        loadFirebaseData();
+    }catch(e){
+        msg.className = "msg err";
+        msg.innerText = "❌ Firebase error — check RTDB Rules (.read/.write)";
+    }
+}
+
+async function deleteCoupon(code){
+    if(!confirm("Delete redeem code " + code + "?")) return;
+    await fbDelete("coupons/" + fbKey(code)).catch(()=>{});
+    toast("Redeem code deleted", "success");
+    loadFirebaseData();
+}
+
+async function addCredits(){
+    const username = document.getElementById("ac-user").value.trim();
+    const amount = parseInt(document.getElementById("ac-amt").value, 10);
+    const msg = document.getElementById("ac-msg");
+    msg.className = "msg";
+    if(!username){ toast("Username required", "error"); return; }
+    if(!amount){ toast("Amount required", "error"); return; }
+    try{
+        const key = fbKey(username);
+        const user = await fbGet("users/" + key);
+        if(!user){
+            msg.className = "msg err";
+            msg.innerText = "❌ User not found in Firebase";
+            return;
+        }
+        const newBal = Math.max(0, Number(user.credits || 0) + amount);
+        await fbPatch("users/" + key, {credits: newBal});
+        msg.className = "msg ok";
+        msg.innerHTML = `✅ Added to <b>${esc(user.username)}</b>. New balance: <b>${newBal}</b>`;
+        toast("Credits updated", "success");
+        loadFirebaseData();
+    }catch(e){
+        msg.className = "msg err";
+        msg.innerText = "❌ Firebase error";
+    }
+}
+
+async function createNotice(){
+    const title = document.getElementById("nt-title").value.trim();
+    const message = document.getElementById("nt-msg").value.trim();
+    const resp = document.getElementById("nt-resp");
+    resp.className = "msg";
+    if(!title || !message){ toast("Title & message required", "error"); return; }
+    try{
+        const id = "n_" + Date.now();
+        await fbPut("notices/" + id, {id, title, message, at: Math.floor(Date.now()/1000)});
+        resp.className = "msg ok";
+        resp.innerHTML = "<span>✅ Notice posted in real time!</span>";
+        document.getElementById("nt-title").value = "";
+        document.getElementById("nt-msg").value = "";
+        toast("Notice posted", "success");
+        loadFirebaseData();
+    }catch(e){
+        resp.className = "msg err";
+        resp.innerText = "❌ Firebase error";
+    }
+}
+
+async function dismissNotice(id){
+    if(!confirm("Delete this notice?")) return;
+    await fbDelete("notices/" + fbKey(id)).catch(()=>{});
+    toast("Notice deleted", "success");
+    loadFirebaseData();
+}
+
+function copyCode(code){
+    if(navigator.clipboard){ navigator.clipboard.writeText(code).then(()=>toast("Copied: " + code, "success")); }
+    else { toast("Code: " + code, "info"); }
+}
+
+document.getElementById("admin-search").addEventListener("input", applySearchFilter);
+document.querySelectorAll(".admin-nav a").forEach(link=>link.addEventListener("click",()=>{
+    document.querySelectorAll(".admin-nav a").forEach(item=>item.classList.remove("active"));
+    link.classList.add("active");
+}));
+const refreshButton=document.getElementById("refresh-admin");
+async function manualRefreshAdmin(){
+    refreshButton.disabled=true;
+    refreshButton.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Syncing';
+    try{await refreshAll();}finally{refreshButton.disabled=false;refreshButton.innerHTML='<i class="fa-solid fa-rotate"></i> Refresh';}
+}
+
+async function logout(){
+    localStorage.removeItem("ashamoni_admin_auth");
+    if(refreshTimer){ clearInterval(refreshTimer); refreshTimer = null; }
+    await fetch("/api/auth/logout", {method:"POST", credentials:"same-origin"}).catch(()=>{});
+    location.reload();
+}
+
+checkSession();
+document.getElementById("pw-toggle").addEventListener("click",()=>{
+    const password=document.getElementById("pw"),button=document.getElementById("pw-toggle"),visible=password.type==="password";
+    password.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"Hide password":"Show password");button.innerHTML=visible?'<i class="fa-solid fa-eye-slash"></i>':'<i class="fa-solid fa-eye"></i>';
+});
+</script>
+</body>
+</html>
